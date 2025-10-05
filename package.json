@@ -1,0 +1,53 @@
+{
+  "name": "axyoma-editor",
+  "version": "1.0.0",
+  "description": "Axyoma - Editor de cÃ³digo altamente personalizable y multiplataforma",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "build:win": "electron-builder --win portable",
+    "build:mac": "electron-builder --mac",
+    "build:linux": "electron-builder --linux AppImage",
+    "build:all": "electron-builder -mwl"
+  },
+  "keywords": ["editor", "code", "portable", "axyoma"],
+  "author": "Axyoma Team",
+  "license": "MIT",
+  "devDependencies": {
+    "electron": "^28.0.0",
+    "electron-builder": "^24.9.1"
+  },
+  "dependencies": {
+    "node-pty": "^1.0.0"
+  },
+  "build": {
+    "appId": "com.axyoma.editor",
+    "productName": "Axyoma",
+    "directories": {
+      "output": "dist"
+    },
+    "win": {
+      "target": [
+        {
+          "target": "portable",
+          "arch": ["x64"]
+        }
+      ],
+      "icon": "assets/icon.ico"
+    },
+    "mac": {
+      "target": "dmg",
+      "icon": "assets/icon.icns"
+    },
+    "linux": {
+      "target": "AppImage",
+      "icon": "assets/icon.png",
+      "category": "Development"
+    },
+    "portable": {
+      "artifactName": "Axyoma-Portable.exe"
+    },
+    "electronDist": "node_modules/electron/dist",
+    "electronVersion": "28.0.0"
+  }
+}

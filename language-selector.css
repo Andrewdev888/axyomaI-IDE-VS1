@@ -1,0 +1,120 @@
+/* Selector de lenguaje en barra de estado */
+.language-selector {
+    position: relative;
+    display: inline-block;
+}
+
+.language-btn {
+    background: transparent;
+    border: none;
+    color: inherit;
+    cursor: pointer;
+    padding: 2px 8px;
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 12px;
+    font-weight: 500;
+    transition: background 0.2s;
+}
+
+.language-btn:hover {
+    background: rgba(255, 255, 255, 0.1);
+}
+
+.dropdown-arrow {
+    font-size: 10px;
+    opacity: 0.7;
+}
+
+.language-menu {
+    position: absolute;
+    bottom: calc(100% + 8px);
+    left: 0;
+    min-width: 150px;
+    max-height: 300px;
+    overflow-y: auto;
+    background: #2d2d30;
+    border: 1px solid #3e3e42;
+    border-radius: 6px;
+    padding: 4px;
+    display: none;
+    flex-direction: column;
+    gap: 2px;
+    z-index: 2000;
+    box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.3);
+}
+
+.language-menu.active {
+    display: flex;
+}
+
+body.theme-light .language-menu {
+    background: #ffffff;
+    border-color: #e2e8f0;
+}
+
+body.theme-electric .language-menu {
+    background: #1a0f2e;
+    border-color: #8b00ff;
+    box-shadow: 0 -4px 20px rgba(139, 0, 255, 0.3);
+}
+
+body.theme-pastel .language-menu {
+    background: #2a2438;
+    border-color: #4a4160;
+}
+
+.language-option {
+    background: transparent;
+    border: none;
+    color: inherit;
+    cursor: pointer;
+    padding: 6px 12px;
+    border-radius: 4px;
+    font-size: 12px;
+    text-align: left;
+    transition: all 0.2s;
+}
+
+body.theme-dark .language-option:hover {
+    background: #3e3e42;
+}
+
+body.theme-dark .language-option.active {
+    background: #0ea5e9;
+    color: white;
+    font-weight: 600;
+}
+
+body.theme-light .language-option:hover {
+    background: #f1f5f9;
+}
+
+body.theme-light .language-option.active {
+    background: #0284c7;
+    color: white;
+    font-weight: 600;
+}
+
+body.theme-electric .language-option:hover {
+    background: #1e0f3d;
+    box-shadow: 0 0 10px rgba(0, 255, 159, 0.1);
+}
+
+body.theme-electric .language-option.active {
+    background: linear-gradient(135deg, #ff006e, #bd00ff);
+    color: white;
+    font-weight: 600;
+}
+
+body.theme-pastel .language-option:hover {
+    background: #332d42;
+}
+
+body.theme-pastel .language-option.active {
+    background: #a78bfa;
+    color: white;
+    font-weight: 600;
+}

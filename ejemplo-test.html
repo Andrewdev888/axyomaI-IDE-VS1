@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ejemplo - Axyoma IDE</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 600px;
+            width: 100%;
+        }
+
+        h1 {
+            color: #667eea;
+            text-align: center;
+            margin-bottom: 10px;
+        }
+
+        p {
+            color: #555;
+            text-align: center;
+            line-height: 1.6;
+            margin-bottom: 30px;
+        }
+
+        .button {
+            display: block;
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .feature-box {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+            margin-top: 20px;
+        }
+
+        .feature-box h2 {
+            color: #764ba2;
+            font-size: 18px;
+            margin-bottom: 10px;
+        }
+
+        .feature-box ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        .feature-box li {
+            padding: 8px 0;
+            color: #666;
+        }
+
+        .feature-box li::before {
+            content: "✓ ";
+            color: #667eea;
+            font-weight: bold;
+            margin-right: 8px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🚀 Bienvenido a Axyoma IDE</h1>
+        <p>Este es un ejemplo de HTML con CSS embebido. Si puedes ver esta página con estilos, ¡el IDE funciona correctamente!</p>
+
+        <button class="button" onclick="alert('¡El IDE funciona perfectamente! 🎉')">
+            Probar JavaScript
+        </button>
+
+        <div class="feature-box">
+            <h2>Características del IDE:</h2>
+            <ul>
+                <li>Editor Monaco (mismo de VS Code)</li>
+                <li>Soporte para HTML, CSS, JavaScript y más</li>
+                <li>Vista previa en tiempo real</li>
+                <li>4 temas personalizables</li>
+                <li>Atajos de teclado intuitivos</li>
+            </ul>
+        </div>
+    </div>
+
+    <script>
+        console.log('✅ JavaScript funcionando correctamente');
+        console.log('📝 Puedes ver esto en la consola del navegador');
+    </script>
+</body>
+</html>

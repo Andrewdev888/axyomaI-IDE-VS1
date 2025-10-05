@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Axyoma - Editor de Codigo</title>
+    <link rel="stylesheet" href="styles.css">
+    
+    <!-- Monaco Editor -->
+    <link rel="stylesheet" data-name="vs/editor/editor.main" href="https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.45.0/min/vs/editor/editor.main.min.css">
+</head>
+<body class="theme-dark">
+    <div class="app-container">
+        <!-- Barra superior -->
+        <div class="top-bar">
+            <div class="app-logo">
+                <img src="assets/logo.png" class="logo-icon-img" alt="Axyoma">
+                <span class="logo-text">Axyoma</span>
+            </div>
+            
+            <div class="file-info">
+                <span class="file-icon">&#128196;</span>
+                <span id="fileName">Sin titulo</span>
+                <span id="filePath" class="file-path"></span>
+            </div>
+            
+            <div class="controls">
+                <!-- Ejecucion -->
+                <button id="runCode" class="btn-run" title="Ejecutar codigo (F5)">
+                    <span class="play-icon">&#9654;</span> Ejecutar
+                </button>
+                <button id="stopExecution" class="btn-stop" title="Detener ejecucion (Shift+F5)" style="display: none;">
+                    <span>&#9632;</span>
+                </button>
+                
+                <span class="separator-vertical"></span>
+                
+                <!-- Edicion -->
+                <button id="undoBtn" class="btn-icon" title="Deshacer (Ctrl+Z)">&#8630;</button>
+                <button id="redoBtn" class="btn-icon" title="Rehacer (Ctrl+Shift+Z)">&#8631;</button>
+                
+                <span class="separator-vertical"></span>
+                
+                <!-- Salida y configuracion -->
+                <button id="clearOutput" class="btn-icon" title="Limpiar salida (Ctrl+K)">&#128465;</button>
+                <button id="toggleOutput" class="btn-icon" title="Mostrar/Ocultar salida (Ctrl+`)">&#128250;</button>
+                <button id="toggleTerminal" class="btn-icon" title="Abrir/Cerrar terminal (Ctrl+J)">&#128187;</button>
+                <button id="settingsBtn" class="btn-icon" title="Configuracion (Ctrl+,)">&#9881;</button>
+                
+                <span class="separator-vertical"></span>
+                
+                <!-- Selector de temas -->
+                <div class="theme-selector">
+                    <button id="themeBtn" class="btn-theme" title="Cambiar tema">
+                        <span id="themeIcon">&#127763;</span>
+                    </button>
+                    <div id="themeMenu" class="theme-menu">
+                        <button data-theme="dark" class="theme-option active">
+                            <span class="theme-preview theme-preview-dark"></span>
+                            Oscuro
+                        </button>
+                        <button data-theme="light" class="theme-option">
+                            <span class="theme-preview theme-preview-light"></span>
+                            Claro
+                        </button>
+                        <button data-theme="electric" class="theme-option">
+                            <span class="theme-preview theme-preview-electric"></span>
+                            Electrico
+                        </button>
+                        <button data-theme="pastel" class="theme-option">
+                            <span class="theme-preview theme-preview-pastel"></span>
+                            Pastel
+                        </button>
+                    </div>
+                </div>
+                
+                <span class="separator-vertical"></span>
+                
+                <!-- Archivos -->
+                <button id="newFile" class="btn-icon" title="Nuevo archivo (Ctrl+N)">&#128221;</button>
+                <button id="saveFile" class="btn-icon" title="Guardar (Ctrl+S)">&#128190;</button>
+            </div>
+        </div>
+
+        <!-- Contenedor principal con editor y salida -->
+        <div class="main-content">
+            <!-- Editor -->
+            <div id="editor-container" class="editor-panel"></div>
+            
+            <!-- Panel de salida -->
+            <div id="output-panel" class="output-panel">
+                <div class="output-header">
+                    <span class="output-title">&#128250; Salida</span>
+                    <div class="output-controls">
+                        <button id="outputClear" class="output-btn" title="Limpiar">&#128465;</button>
+                        <button id="outputClose" class="output-btn" title="Cerrar">&#10006;</button>
+                    </div>
+                </div>
+                <div id="output-content" class="output-content">
+                    <div class="output-placeholder">
+                        <div class="placeholder-icon">&#9889;</div>
+                        <div class="placeholder-text">
+                            Presiona <strong>F5</strong> o el boton <strong>Ejecutar</strong> para ver la salida del codigo
+                        </div>
+                    </div>
+                </div>
+                <!-- Preview para HTML -->
+                <iframe id="preview-frame" class="preview-frame" style="display: none;"></iframe>
+            </div>
+        </div>
+
+        <!-- Barra de estado -->
+        <div class="status-bar">
+            <div class="status-left">
+                <!-- Selector de lenguaje clickeable -->
+                <div class="language-selector">
+                    <button id="languageBtn" class="language-btn">
+                        <span id="language" class="status-item">JavaScript</span>
+                        <span class="dropdown-arrow">&#9662;</span>
+                    </button>
+                    <div id="languageMenu" class="language-menu">
+                        <button data-lang="javascript" class="language-option active">JavaScript</button>
+                        <button data-lang="typescript" class="language-option">TypeScript</button>
+                        <button data-lang="html" class="language-option">HTML</button>
+                        <button data-lang="css" class="language-option">CSS</button>
+                        <button data-lang="json" class="language-option">JSON</button>
+                        <button data-lang="python" class="language-option">Python</button>
+                        <button data-lang="java" class="language-option">Java</button>
+                        <button data-lang="cpp" class="language-option">C++</button>
+                        <button data-lang="c" class="language-option">C</button>
+                        <button data-lang="markdown" class="language-option">Markdown</button>
+                        <button data-lang="sql" class="language-option">SQL</button>
+                        <button data-lang="plaintext" class="language-option">Texto plano</button>
+                    </div>
+                </div>
+                <span class="separator">|</span>
+                <span id="encoding" class="status-item">UTF-8</span>
+                <span class="separator">|</span>
+                <span id="executionStatus" class="execution-status status-item">Listo</span>
+            </div>
+            <div class="status-right">
+                <span id="lineCol" class="status-item">Ln 1, Col 1</span>
+                <span class="separator">|</span>
+                <span id="selectedText" class="status-item">0 seleccionados</span>
+            </div>
+        </div>
+
+        <!-- Panel de configuracion -->
+        <div id="settings-panel" class="settings-panel">
+            <div class="settings-header">
+                <h2>&#9881; Configuracion de Axyoma</h2>
+                <button id="closeSettings" class="btn-close">&#10006;</button>
+            </div>
+            <div class="settings-content">
+                <div class="settings-section">
+                    <h3>Editor</h3>
+                    <div class="setting-item">
+                        <label for="fontSizeInput">Tamano de fuente:</label>
+                        <input type="number" id="fontSizeInput" min="8" max="30" value="14">
+                        <span>px</span>
+                    </div>
+                    <div class="setting-item">
+                        <label for="fontFamilyInput">Familia de fuente:</label>
+                        <select id="fontFamilyInput">
+                            <option value="'Consolas', 'Courier New', monospace">Consolas</option>
+                            <option value="'Fira Code', monospace">Fira Code</option>
+                            <option value="'Monaco', monospace">Monaco</option>
+                            <option value="'Source Code Pro', monospace">Source Code Pro</option>
+                            <option value="'JetBrains Mono', monospace">JetBrains Mono</option>
+                        </select>
+                    </div>
+                    <div class="setting-item">
+                        <label for="tabSizeInput">Tamano de tabulacion:</label>
+                        <input type="number" id="tabSizeInput" min="2" max="8" value="4">
+                    </div>
+                    <div class="setting-item">
+                        <label>
+                            <input type="checkbox" id="wordWrapInput">
+                            Ajuste de linea automatico
+                        </label>
+                    </div>
+                    <div class="setting-item">
+                        <label>
+                            <input type="checkbox" id="minimapInput" checked>
+                            Mostrar minimapa
+                        </label>
+                    </div>
+                    <div class="setting-item">
+                        <label>
+                            <input type="checkbox" id="lineNumbersInput" checked>
+                            Mostrar numeros de linea
+                        </label>
+                    </div>
+                </div>
+                
+                <div class="settings-section">
+                    <h3>Apariencia</h3>
+                    <div class="setting-item">
+                        <label for="cursorStyleInput">Estilo del cursor:</label>
+                        <select id="cursorStyleInput">
+                            <option value="line">Linea</option>
+                            <option value="block">Bloque</option>
+                            <option value="underline">Subrayado</option>
+                        </select>
+                    </div>
+                    <div class="setting-item">
+                        <label>
+                            <input type="checkbox" id="bracketPairInput" checked>
+                            Colorizacion de parentesis
+                        </label>
+                    </div>
+                    <div class="setting-item">
+                        <label>
+                            <input type="checkbox" id="renderWhitespaceInput">
+                            Mostrar espacios en blanco
+                        </label>
+                    </div>
+                </div>
+
+                <div class="settings-actions">
+                    <button id="resetSettings" class="btn-secondary">Restaurar valores por defecto</button>
+                    <button id="applySettings" class="btn-primary">Aplicar cambios</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Panel de nuevo archivo -->
+        <div id="new-file-panel" class="modal-panel">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2>📄 Nuevo Archivo</h2>
+                    <button id="closeNewFile" class="btn-close">&#10006;</button>
+                </div>
+                <div class="modal-body">
+                    <p>Ingresa el nombre del archivo con su extensión:</p>
+                    <input type="text" id="newFileName" class="file-name-input" placeholder="ejemplo: index.html, script.js, styles.css" autofocus>
+                    <div class="file-examples">
+                        <p>Ejemplos:</p>
+                        <div class="example-chips">
+                            <button class="example-chip" data-name="index.html">index.html</button>
+                            <button class="example-chip" data-name="script.js">script.js</button>
+                            <button class="example-chip" data-name="styles.css">styles.css</button>
+                            <button class="example-chip" data-name="app.py">app.py</button>
+                            <button class="example-chip" data-name="Main.java">Main.java</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button id="cancelNewFile" class="btn-secondary">Cancelar</button>
+                    <button id="createNewFile" class="btn-primary">Crear Archivo</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Panel de terminal -->
+        <div id="terminal-panel" class="terminal-panel">
+            <div class="terminal-header">
+                <span class="terminal-title">&#128187; Terminal</span>
+                <div class="terminal-controls">
+                    <button id="terminalClear" class="terminal-btn" title="Limpiar terminal">&#128465;</button>
+                    <button id="terminalRestart" class="terminal-btn" title="Reiniciar terminal">&#128260;</button>
+                    <button id="terminalClose" class="terminal-btn" title="Cerrar terminal">&#10006;</button>
+                </div>
+            </div>
+            <div id="terminal-content" class="terminal-content"></div>
+            <div class="terminal-input-container">
+                <span class="terminal-prompt-symbol">></span>
+                <input type="text" id="terminal-input" class="terminal-input" placeholder="Escribe un comando y presiona Enter...">
+            </div>
+        </div>
+
+        <!-- Panel de atajos de teclado -->
+        <div id="shortcuts-panel" class="shortcuts-panel">
+            <div class="shortcuts-header">
+                <h2>&#9000; Atajos de Teclado</h2>
+                <button id="closeShortcuts" class="btn-close">&#10006;</button>
+            </div>
+            <div class="shortcuts-content">
+                <div class="shortcuts-section">
+                    <h3>Archivo</h3>
+                    <div class="shortcut-item">
+                        <span>Nuevo archivo</span>
+                        <kbd>Ctrl+N</kbd>
+                    </div>
+                    <div class="shortcut-item">
+                        <span>Abrir archivo</span>
+                        <kbd>Ctrl+O</kbd>
+                    </div>
+                    <div class="shortcut-item">
+                        <span>Guardar</span>
+                        <kbd>Ctrl+S</kbd>
+                    </div>
+                    <div class="shortcut-item">
+                        <span>Guardar como</span>
+                        <kbd>Ctrl+Shift+S</kbd>
+                    </div>
+                </div>
+
+                <div class="shortcuts-section">
+                    <h3>Edicion</h3>
+                    <div class="shortcut-item">
+                        <span>Deshacer</span>
+                        <kbd>Ctrl+Z</kbd>
+                    </div>
+                    <div class="shortcut-item">
+                        <span>Rehacer</span>
+                        <kbd>Ctrl+Shift+Z</kbd>
+                    </div>
+                    <div class="shortcut-item">
+                        <span>Buscar</span>
+                        <kbd>Ctrl+F</kbd>
+                    </div>
+                    <div class="shortcut-item">
+                        <span>Reemplazar</span>
+                        <kbd>Ctrl+H</kbd>
+                    </div>
+                </div>
+
+                <div class="shortcuts-section">
+                    <h3>Ejecucion</h3>
+                    <div class="shortcut-item">
+                        <span>Ejecutar codigo</span>
+                        <kbd>F5</kbd>
+                    </div>
+                    <div class="shortcut-item">
+                        <span>Detener ejecucion</span>
+                        <kbd>Shift+F5</kbd>
+                    </div>
+                    <div class="shortcut-item">
+                        <span>Limpiar salida</span>
+                        <kbd>Ctrl+K</kbd>
+                    </div>
+                </div>
+
+                <div class="shortcuts-section">
+                    <h3>Vista</h3>
+                    <div class="shortcut-item">
+                        <span>Tema Oscuro</span>
+                        <kbd>Ctrl+1</kbd>
+                    </div>
+                    <div class="shortcut-item">
+                        <span>Tema Claro</span>
+                        <kbd>Ctrl+2</kbd>
+                    </div>
+                    <div class="shortcut-item">
+                        <span>Tema Electrico</span>
+                        <kbd>Ctrl+3</kbd>
+                    </div>
+                    <div class="shortcut-item">
+                        <span>Tema Pastel</span>
+                        <kbd>Ctrl+4</kbd>
+                    </div>
+                    <div class="shortcut-item">
+                        <span>Configuracion</span>
+                        <kbd>Ctrl+,</kbd>
+                    </div>
+                    <div class="shortcut-item">
+                        <span>Mostrar/Ocultar salida</span>
+                        <kbd>Ctrl+`</kbd>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.45.0/min/vs/loader.min.js"></script>
+    <script src="renderer.js"></script>
+</body>
+</html>
